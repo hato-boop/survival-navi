@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SURVIVAL NAVI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>SURVIVAL NAVI</title>
+<style>
+  :root{
+    --bg:#0D0D0D; --panel:#1A1A1A; --panel2:#222222; --line:#333333;
+    --text:#F5F5F5; --muted:#A3A3A3; --accent:#FF5500; --ng:#DC2626;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 110px}
+  header{display:flex;align-items:baseline;gap:10px;padding:6px 2px 10px}
+  header h1{font-size:21px;margin:0;letter-spacing:1px}
+  header h1 .a{color:var(--accent)}
+  header .off{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .search{width:100%;min-height:56px;font-size:17px;padding:12px 14px;background:var(--panel);color:var(--text);border:1.5px solid var(--line);border-radius:14px}
+  .search:focus{outline:none;border-color:var(--accent)}
+  .axis{margin-top:14px}
+  .axis h2{font-size:14px;margin:0 0 8px;color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:48px;padding:10px 16px;font-size:15px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .count{margin:16px 2px 8px;font-size:13px;color:var(--muted)}
+  .card{display:block;width:100%;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;color:var(--text);cursor:pointer;min-height:64px}
+  .card:active{border-color:var(--accent)}
+  .card .t{font-size:18px;font-weight:700}
+  .card .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .empty{padding:20px 4px;color:var(--muted);font-size:15px}
+  /* detail */
+  .backbtn{min-height:56px;width:100%;font-size:16px;background:var(--panel);color:var(--text);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-bottom:12px}
+  .dtitle{font-size:23px;font-weight:800;margin:4px 0 12px;line-height:1.35}
+  .block{border-radius:16px;padding:16px;margin-bottom:12px}
+  .block.priority{background:var(--panel);border:2px solid var(--accent)}
+  .block.ng{background:#2A0E0E;border:2px solid var(--ng)}
+  .block.guide{background:var(--panel);border:1.5px solid var(--line)}
+  .block h2{font-size:17px;margin:0 0 12px}
+  .block.priority h2{color:var(--accent)}
+  .block.ng h2{color:#FF6B6B}
+  .step{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border-radius:12px;padding:14px;margin-bottom:10px;min-height:56px;cursor:pointer}
+  .step .box{flex:0 0 auto;width:30px;height:30px;border:2px solid var(--muted);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;margin-top:1px}
+  .step.done .box{background:var(--accent);border-color:var(--accent)}
+  .step .tx{font-size:17px;line-height:1.55}
+  .step.done .tx{color:var(--muted);text-decoration:line-through}
+  .step .num{color:var(--accent);font-weight:800}
+  .ngitem{display:flex;gap:10px;font-size:16px;line-height:1.55;padding:10px 2px;border-bottom:1px solid #4A1A1A}
+  .ngitem:last-child{border-bottom:none}
+  .ngitem .x{color:var(--ng);font-weight:800;flex:0 0 auto}
+  .guide .gtoggle{width:100%;min-height:56px;background:none;border:none;color:var(--text);font-size:16px;font-weight:700;text-align:left;cursor:pointer;padding:0}
+  .guide .gbody{display:none;font-size:15.5px;line-height:1.75;color:#E8E8E8;margin-top:10px}
+  .guide.open .gbody{display:block}
+  /* bottom nav */
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;background:#111;border-top:1.5px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  .bottomnav button{flex:1;min-height:64px;background:none;border:none;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;padding:10px 4px}
+  .bottomnav button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+  /* mycard */
+  .secttl{font-size:17px;font-weight:800;margin:20px 0 10px;color:var(--accent)}
+  .panel{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .row{margin-bottom:12px}
+  .row label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .row input,.row textarea{width:100%;min-height:52px;font-size:16px;padding:11px 12px;background:var(--panel2);color:var(--text);border:1.5px solid var(--line);border-radius:12px}
+  .row textarea{min-height:76px;resize:vertical}
+  .viewval{font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .viewval.empty2{color:var(--muted)}
+  .contact{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--panel2)}
+  .contact .nm{font-size:18px;font-weight:700}
+  .contact .meta{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .telbtn{display:inline-flex;align-items:center;min-height:52px;padding:10px 20px;background:var(--accent);color:#fff;border-radius:12px;text-decoration:none;font-size:16px;font-weight:700;margin-top:10px}
+  .btn{width:100%;min-height:56px;font-size:16px;font-weight:700;border-radius:14px;cursor:pointer;margin-top:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--text)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.danger{color:#FF6B6B;border-color:#5A2020}
+  .smallbtn{min-height:48px;padding:8px 16px;font-size:14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+  .smallbtn.danger{color:#FF6B6B;border-color:#5A2020}
+  .modebar{display:flex;gap:8px;margin-bottom:4px}
+  .modebar button{flex:1;min-height:52px;font-size:15px;font-weight:700;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+  .modebar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* stock */
+  .stockitem{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .stockitem .box{flex:0 0 auto;width:32px;height:32px;border:2px solid var(--muted);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;cursor:pointer}
+  .stockitem.done .box{background:var(--accent);border-color:var(--accent)}
+  .stockitem .main{flex:1;min-width:0}
+  .stockitem .nm{font-size:16.5px;font-weight:700;line-height:1.45}
+  .stockitem.done .nm{color:var(--muted)}
+  .stockitem .memo{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .stockitem input.memoIn{width:100%;min-height:44px;margin-top:8px;font-size:14.5px;padding:8px 10px;background:var(--panel2);color:var(--text);border:1.5px solid var(--line);border-radius:10px}
+  .progress{font-size:14px;color:var(--muted);margin:4px 2px 12px}
+  .progress b{color:var(--accent);font-size:17px}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+  .hidden{display:none !important}
+  *{touch-action:manipulation}
+  body.fsL .wrap{zoom:1.15} body.fsXL .wrap{zoom:1.32}
+  .fsbar{display:flex;gap:6px;margin-left:auto}
+  .fsbar button{min-height:40px;padding:6px 12px;font-size:13px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+  .fsbar button.on{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .quickbar{display:flex;gap:10px;margin-bottom:12px}
+  .quickbar a{flex:1;display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:14px;text-decoration:none;font-size:20px;font-weight:800;color:#fff}
+  .quickbar .q119{background:var(--ng)} .quickbar .q171{background:#1D4ED8}
+  .summary{background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:16px;margin-bottom:12px}
+  .summary .nm{font-size:22px;font-weight:800}
+  .summary .ln{font-size:16px;line-height:1.6;margin-top:4px}
+  .summary .lb{color:var(--accent);font-weight:700}
+  .warnbar{background:#3A2A00;border:1.5px solid #B45309;color:#FDE68A;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:12px}
+  .stockitem input.expIn{width:100%;min-height:44px;margin-top:8px;font-size:14.5px;padding:8px 10px;background:var(--panel2);color:var(--text);border:1.5px solid var(--line);border-radius:10px;color-scheme:dark}
+  .expbadge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:6px}
+  .expbadge.over{background:var(--ng);color:#fff} .expbadge.soon{background:#B45309;color:#fff} .expbadge.ok{background:#14532D;color:#BBF7D0}
+  @media print{
+    body{background:#fff;color:#000} .bottomnav,header,.modebar,.quickbar,#exportBtn,#importBtn,.btn,.smallbtn,.telbtn{display:none !important}
+    .wrap{padding:0;max-width:none} .panel,.contact,.summary{background:#fff;border-color:#999;color:#000}
+    .secttl{color:#000} .row label,.contact .meta{color:#333} #tab-navi,#tab-stock{display:none !important} #tab-card{display:block !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SURVIVAL <span class="a">NAVI</span></h1>
+    <span class="off" id="netBadge">完全オフライン動作 v6</span><span class="fsbar"><button data-fs="" class="on">標準</button><button data-fs="fsL">大</button><button data-fs="fsXL">特大</button></span>
+  </header>
+
+  <div id="saveWarn" class="warnbar hidden">保存に失敗しました。端末の空き容量やプライベートモードを確認し、大切な情報はJSONエクスポートで控えてください。</div>
+  <!-- タブ1：逆引きナビ -->
+  <div id="tab-navi">
+    <div id="naviList">
+      <input class="search" id="searchInput" type="search" placeholder="検索（例：津波、エレベーター、止血）">
+      <div class="axis"><h2>何が起きている？</h2><div class="chips" id="chipsSit"></div></div>
+      <div class="axis"><h2>今どこにいる？</h2><div class="chips" id="chipsPlace"></div></div>
+      <div class="axis"><h2>身体の状態は？</h2><div class="chips" id="chipsBody"></div></div>
+      <div class="count" id="resultCount"></div>
+      <div id="scenarioList"></div>
+    </div>
+    <div id="naviDetail" class="hidden"></div>
+  </div>
+
+  <!-- タブ2：マイカード -->
+  <div id="tab-card" class="hidden">
+    <div class="modebar">
+      <button id="modeView" class="on">閲覧モード</button>
+      <button id="modeEdit">編集モード</button>
+    </div>
+
+    <div class="quickbar"><a class="q119" href="tel:119">119 通報</a><a class="q171" href="tel:171">171 伝言</a></div>
+    <div id="summaryCard"></div>
+    <div class="secttl">緊急連絡先</div>
+    <div id="contactList"></div>
+    <div id="contactEditor" class="hidden">
+      <div class="panel">
+        <div class="row"><label>名前</label><input id="cName" placeholder="例：山田 花子"></div>
+        <div class="row"><label>続柄</label><input id="cRel" placeholder="例：母"></div>
+        <div class="row"><label>電話番号</label><input id="cTel" type="tel" placeholder="090-0000-0000"></div>
+        <div class="row"><label>住所</label><input id="cAddr" placeholder="例：○○県○○市○○町"></div>
+        <div class="row"><label>メモ</label><input id="cMemo" placeholder="例：持病あり、要迎え"></div>
+        <button class="btn primary" id="cAdd">連絡先を追加</button><button class="btn hidden" id="cCancel">編集をやめる</button>
+      </div>
+    </div>
+
+    <div class="secttl">家族の避難プラン</div>
+    <div class="panel" id="planPanel"></div>
+
+    <div class="secttl">本人メディカル・重要情報</div>
+    <div class="panel" id="medicalPanel"></div>
+
+    <div class="secttl">バックアップ</div>
+    <button class="btn" id="exportBtn">JSONエクスポート（保存）</button>
+    <button class="btn" id="importBtn">JSONインポート（復元）</button><button class="btn" id="printBtn">マイカードを印刷（紙の控え）</button><div class="note" id="lastExportNote"></div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <div class="note">エクスポートしたJSONは、機種変更時や家族への共有に使えます。データはこの端末のブラウザ内にのみ保存されます。</div>
+  </div>
+
+  <!-- タブ3：備蓄チェック -->
+  <div id="tab-stock" class="hidden">
+    <div class="progress" id="stockProgress"></div>
+    <div id="stockList"></div>
+    <div class="panel">
+      <div class="row"><label>項目を追加</label><input id="stockAddInput" placeholder="例：非常用トイレ 50回分"></div>
+      <button class="btn primary" id="stockAddBtn">追加する</button>
+    </div>
+    <button class="btn" id="stockResetBtn">すべてリセット（翌月チェック用）</button>
+    <div class="note">チェックを付けると最終チェック日が自動で記録されます。月に1回、賞味期限と電池残量を確認するのがおすすめです。</div>
+  </div>
+</div>
+
+<nav class="bottomnav">
+  <button data-tab="navi" class="on">逆引きナビ</button>
+  <button data-tab="card">マイカード</button>
+  <button data-tab="stock">備蓄チェック</button>
+</nav>
+
+<script>
+const AXES = {
+  sit: ["揺れ","水","火と煙","閉じ込め","移動不能","体調急変"],
+  place: ["自宅/低層","高層/タワマン","地下鉄/地下街","車内","エレベーター","沿岸/屋外"],
+  body: ["急病","外傷/出血","アレルギー","熱中症/低体温"],
+};
+const SCENARIOS = [
+  {id:"eq-home", title:"地震（自宅・低層ビル）", sit:["揺れ"], place:["自宅/低層"], body:[], kw:"じしん 地震 自宅 揺れ 机 ガス ブレーカー 避難",
+   steps:["机の下に潜り脚を握って頭と首を守る","揺れが収まったら火の始末・ガス元栓を閉め、ブレーカーを落とす","靴・スリッパを履き、ドアを開けて出口を確保する"],
+   ng:["揺れの最中に外へ飛び出す（瓦・ガラス落下）","裸足で室内を歩く","ブロック塀や自販機のそばを通る"],
+   guide:"家具の転倒方向と反対側へ身を寄せる。外へ出る際は広い道を選び広域避難所へ。傾きやひび割れがある建物には戻らない。"},
+  {id:"eq-tower", title:"地震（タワーマンション・高層ビル）", sit:["揺れ"], place:["高層/タワマン"], body:[], kw:"地震 タワマン 高層 長周期 階段 停電 断水",
+   steps:["部屋の中央や柱の近くで低く構え、頭と首を守る（長周期の横揺れに備える）","揺れが収まったら必ず階段で避難・状況確認","停電・断水を前提に非常電源と生活用水（浴槽等）を確認"],
+   ng:["エレベーターを使用する","揺れている最中に無理に歩き回る","スマホのライトを長時間使い続ける"],
+   guide:"高層階は揺れが数分続き家具が滑るように動く。火災で下に降りられない場合は密閉できる部屋で濡れタオルで隙間を塞ぐ。2週間分の備蓄による在宅孤立を前提に行動。"},
+  {id:"eq-subway", title:"地震（地下鉄・地下街）", sit:["揺れ"], place:["地下鉄/地下街"], body:[], kw:"地震 地下鉄 地下街 線路 感電 煙 誘導灯",
+   steps:["地下鉄は手すり・吊り革を握り座席前で低く構える／地下街は柱・壁際で頭を守る","揺れが収まるまで動かず、放送・係員の指示を待つ","煙が出たらハンカチで口鼻を覆い、低い姿勢で壁伝いに地上へ"],
+   ng:["勝手に非常ドアを開けて線路に出る（高電圧で感電の危険）","出口や階段へ一斉に殺到する","忘れ物を取りに地下へ戻る"],
+   guide:"暗闇でも誘導灯・非常口表示灯を頼りに一列で移動。地上に出たらガラス片や看板落下に注意して広い場所へ。"},
+  {id:"eq-car", title:"地震（運転中・車内閉じ込め）", sit:["揺れ","閉じ込め"], place:["車内"], body:[], kw:"地震 運転 車 ハザード 脱出 ハンマー ガラス",
+   steps:["急ブレーキを避け、ハザード点灯しながら左側に寄せて停車","エンジンを切り、揺れが収まるまで車内で低くして頭を守る","車を残して避難する際は「キーは差したまま・ドアロックしない」"],
+   ng:["急ハンドル・急ブレーキ","橋や道路が崩れているのに無理に進む","フロントガラスを割ろうとする（脱出時は側面・リアガラスを狙う）"],
+   guide:"トンネル内は出口付近か非常駐車帯へ。閉じ込められたら緊急脱出ハンマーで側窓を割るか、クラクション・ホイッスルで位置を知らせる。"},
+  {id:"elevator", title:"エレベーター閉じ込め", sit:["閉じ込め"], place:["エレベーター"], body:[], kw:"エレベーター 閉じ込め 非常ボタン 救助 停電",
+   steps:["壁や手すりに背をつけてしゃがみ頭を守る","揺れが収まったら全階ボタンを押し、最初に開いた階で降りる","完全停止したら非常用呼び出しボタンを押し、座って体力を温存する"],
+   ng:["ドアを無理にこじ開けて脱出する（シャフト転落の危険）","ボタンを闇雲に連打する","バッテリーを無駄に消耗させる"],
+   guide:"換気口があるため急激な酸欠にはなりにくい。深呼吸して救助を待つ。通話できなくてもボタン長押しで信号が送られる機種がある。"},
+  {id:"tsunami", title:"津波・高潮", sit:["水"], place:["沿岸/屋外"], body:[], kw:"つなみ 津波 高潮 高台 避難 海 浸水",
+   steps:["強い揺れを感じたら警報を待たず、即座に高台または堅牢な建物の上階へ避難","車ではなく徒歩で、沿岸を避け内陸・高所方向へ逃げる","安全宣言が出るまで数時間は絶対に元の場所へ戻らない"],
+   ng:["揺れが収まるのを待ってから動く","車で避難する（渋滞・漂流物化）","第一波が引いた後に様子を見に戻る"],
+   guide:"海面が急激に引くのは到来直前のサイン。地鳴りや轟音が聞こえたら数メートルでも高い場所へ。浸水後は電線による感電や瓦礫に注意。"},
+  {id:"flood", title:"都市型洪水・豪雨による土砂災害", sit:["水"], place:["自宅/低層","車内","沿岸/屋外"], body:[], kw:"こうずい ごうう 洪水 豪雨 土砂 浸水 冠水 垂直避難 マンホール",
+   steps:["地下空間にいる場合は即座に地上へ、浸水が始まったら建物の2階以上へ垂直避難","山鳴り・土臭い匂い・湧き水の濁りを感じたら斜面と反対方向・高台へ避難","車が冠水し始めたらドアではなく窓から脱出する"],
+   ng:["川や用水路の様子を見に行く","冠水したアンダーパスに車で突っ込む","くるぶし〜膝下の水流の中を無理に歩く"],
+   guide:"水深30cmで車は制御不能、50cmで走行不能。水圧でドアが開かなくなるため脱出ハンマーを活用。やむを得ず歩く場合は棒でマンホールや側溝の深さを確認。"},
+  {id:"walk-home", title:"帰宅困難・長距離徒歩避難", sit:["移動不能"], place:["沿岸/屋外"], body:[], kw:"きたくこんなん 帰宅困難 徒歩 一時滞在 休憩 水分 幹線道路",
+   steps:["発災直後は「すぐ帰宅しようとせず」安全な一時滞在施設に留まる","徒歩移動する場合は広い幹線道路を選び、公園・学校など中継地点を確認","2〜3時間ごとに15分休憩し、水分と少量の糖分を補給する"],
+   ng:["一斉帰宅の群衆に飛び込む","高架下・河川沿い・老朽ビル街を通る","過度な糖質を一気に摂る（血糖値乱高下で判断力低下）"],
+   guide:"首都圏直下型では環状7号線の内側への一般車両流入が禁止され、車移動は不可。Google Mapが使えない前提で行動。"},
+  {id:"fire", title:"火災（自宅・低層／高層ビル）", sit:["火と煙"], place:["自宅/低層","高層/タワマン"], body:[], kw:"かさい 火災 火 煙 消火 油火災 ドアノブ 避難",
+   steps:["炎が天井に届く前なら初期消火（油火災は濡れ布で覆う）、天井に届いたら即避難","濡れたタオルで口鼻を覆い、姿勢を低くして壁伝いに移動","ドアノブを手の甲で触り、熱ければ開けずに別経路か密閉待機へ"],
+   ng:["油火災に水をかける","エレベーターを使う","貴重品を取りに建物へ戻る"],
+   guide:"高層階で下への階段が煙で塞がれている場合は、防火区画やバルコニーへ移動し隙間を濡れタオルで塞ぎ、ライトで救助に合図を送る。"},
+  {id:"acute", title:"急病（心筋梗塞・脳卒中）", sit:["体調急変"], place:[], body:["急病"], kw:"きゅうびょう 急病 心筋梗塞 脳卒中 胸痛 麻痺 ろれつ 119 心肺蘇生 AED",
+   steps:["無理に動かさず楽な姿勢（心筋梗塞は座る、脳卒中は静かに横たえる）にして衣服を緩める","ろれつ・片側麻痺・胸の締め付けがあれば即119番通報","意識・呼吸がなければ直ちに心肺蘇生を開始"],
+   ng:["「少し様子を見る」と放置する（脳卒中は4時間半以内が勝負）","倒れた人に無理に水を飲ませる","自己判断で薬を飲ませる"],
+   guide:"心筋梗塞は歯痛や肩の痛みなど「隠れ梗塞」もある。脳卒中は「顔の歪み・片腕の脱力・言葉のもつれ」がサイン。"},
+  {id:"injury", title:"骨折・外傷・大出血", sit:["体調急変"], place:[], body:["外傷/出血"], kw:"こっせつ しゅっけつ 骨折 外傷 出血 止血 圧迫 固定 ショック 119",
+   steps:["出血がある場合は清潔な布やタオルで傷口を直接強く押さえる（圧迫止血）","骨折疑いの部位は動かさず、板や新聞紙などでそのまま固定","唇の蒼白・冷や汗などショック兆候があれば即119番し保温する"],
+   ng:["刺さった刃物や異物を抜く（一気に出血する）","意識があっても水や薬を飲ませる","止血帯の開始時間を記録せずに締め続ける"],
+   guide:"刃物が刺さっている場合は抜かずに周囲をタオル等で固定して救急車を待つ。腹部強打後の吐き気・顔面蒼白は内出血の疑い。"},
+  {id:"anaphylaxis", title:"アナフィラキシー", sit:["体調急変"], place:[], body:["アレルギー"], kw:"アナフィラキシー アレルギー エピペン 蕁麻疹 喉 119",
+   steps:["口内の違和感・蕁麻疹・喉の締め付けが同時に出たら即座に周囲へ助けを求め119番","エピペン所持者は迷わず太ももの外側に注射（服の上から可）","足を少し高くして横たえる（呼吸苦なら上体を起こし、嘔吐時は横向き）"],
+   ng:["「まだ軽いから」とエピペン使用を遅らせる","症状が一度引いたからと受診せず帰宅する（二相性ショックの危険）"],
+   guide:"エピペンの効果は約15〜20分。救急搬送後は必ず医師の観察下で経過を見る。"},
+{id:"landslide", title:"土砂災害・がけ崩れ", sit:["水"], place:["自宅/低層","沿岸/屋外"], body:[], kw:"どしゃ 土砂 がけ崩れ 土石流 斜面 山鳴り 湧き水 亀裂", steps:["斜面から異音や振動、地面の亀裂を感じたら、斜面の下や谷底から離れ、反対方向の高い場所へ避難する","川沿いや沢筋、斜面の下を横切らずに移動する（土石流の直撃コースを避ける）","外へ出られない場合は山側の部屋から離れ、頑丈な柱やテーブルのそばで頭を守り、ホイッスルや金属音で位置を知らせる"], ng:["「まだ大丈夫」と様子を見て避難を遅らせる","斜面の下や沢筋を横切って逃げる","夜間にライトなしで斜面の近くを移動する"], guide:"濁った湧き水、木の傾き、地面の亀裂は崩壊の前兆。土砂災害警戒情報が出たら指示を待たずに避難を始める。避難経路は二方向以上を把握しておく。"},
+{id:"liquefaction", title:"液状化・地盤沈下", sit:["揺れ"], place:["自宅/低層","車内","沿岸/屋外"], body:[], kw:"液状化 地盤沈下 陥没 埋立地 泥水 マンホール", steps:["地面がぬかるんで傾いたり水が噴き出したりしたら、すぐにその場所から離れる","車で液状化地帯に入ったらアクセルを強く踏まず低速で脱出を試み、沈み始めたらエンジンを切って徒歩で高台へ","移動時は足元をライトで照らし、舗装されたしっかりしたルートを選んで開けた場所へ向かう"], ng:["ぬかるんだ地面を歩き続けて足を取られる","傾いた家屋や電柱、破裂したガス管に近づく","乾いて見える地面を安全だと思い込む（内部が脆く陥没する）"], guide:"液状化は地震の数時間〜数日後に進行する「遅れてくる災害」。揺れが収まっても地盤の状態を確認しながら行動する。埋立地や河川沿いの低地で起こりやすい。"},
+{id:"volcano", title:"火山噴火・降灰・火山ガス", sit:["火と煙"], place:["自宅/低層","車内","沿岸/屋外"], body:[], kw:"火山 噴火 降灰 火山灰 ガス 噴火警戒レベル マスク", steps:["山鳴り・振動・硫黄臭などの兆候を感じたら、噴火警戒レベルを確認し、火口周辺や谷筋から山の反対方向・横方向へ離れる","灰が降り始めたら屋内に入り窓や換気口を閉める。外出時はN95以上のマスクとゴーグル、長袖長ズボンで肌を覆う","刺激臭や喉・目の痛みを感じたら火山ガスを疑い、低地や地下を避けて風上・高所へ避難する"], ng:["谷筋や山麓に留まる（火砕流・土石流が高速で流下する）","車で窓を開けたりエアコンを外気導入にして走る","灰が付いたまま屋内に入り吸い込む（玄関先で払い落とす）"], guide:"火山ガスは空気より重く、風のない谷や低地、地下施設に滞留する。噴火前には地震活動やガス量の増加などの予兆があるため、火山情報を日常的に確認する。"},
+{id:"typhoon", title:"台風・暴風雨・ダウンバースト", sit:["水"], place:["自宅/低層","車内","沿岸/屋外"], body:[], kw:"たいふう 台風 暴風 豪雨 飛散物 雨戸 浸水 停電", steps:["接近前に植木鉢や物干し竿など飛ばされそうな物を室内へ移すか固定し、雨戸と厚手のカーテンを閉める","暴風域に入る前に移動を切り上げ、屋内で過ごす。窓やドアの隙間にタオルを詰めて吹き込みを防ぐ","避難指示が出たら躊躇せず避難所へ移動し、飛来物に備えてヘルメットや防災頭巾で頭を守る"], ng:["暴風雨の中を不要不急で外出・運転する","川や海、増水した用水路の様子を見に行く","台風一過で油断する（河川増水や土砂災害は続く）"], guide:"停電に備えてランタンやラジオを用意し携帯を充電する。浸水予想地域では家具・家電を高い場所へ、車は高台へ。倒木や切れた電線には近づかない。"},
+{id:"snow", title:"豪雪・雪崩・吹雪", sit:["移動不能","体調急変"], place:["車内","沿岸/屋外"], body:["熱中症/低体温"], kw:"豪雪 雪崩 吹雪 ブリザード 埋没 一酸化炭素 車中", steps:["雪崩に遭ったら斜面を横切る斜め方向へ全力で逃げ、流れの末端から離れる。逃げ切れない場合は立木や岩にしがみつく","埋まってしまったら腕で顔の周りに空洞を作って呼吸スペースを確保し、激しく動かず酸素を節約して救助を待つ","吹雪で車で立ち往生したらエンジンを断続的にかけ（1時間に10分程度）、排気管の雪詰まりを確認し窓を少し開けて換気する"], ng:["雪崩の流れと平行に真っ直ぐ下へ逃げる","吹雪の中を徒歩で移動して方向感覚を失う","排気管が雪で詰まったままエンジンをかけ続ける（一酸化炭素中毒）"], guide:"同行者は埋没地点に目印を付けて捜索し助けを求める。雪山ではビーコン・プローブ・ショベルを携行し、天候悪化時は早めに下山する。"},
+{id:"cold", title:"寒波・凍傷・低体温症", sit:["体調急変"], place:[], body:["熱中症/低体温"], kw:"寒波 凍傷 低体温 震え 保温 解凍 119", steps:["寒冷環境で意識反応のない人を発見したらすぐに119番し、風を避けられる暖かい場所へ移す","濡れた服を脱がせて乾いた毛布や衣服で包み、反応があれば温かい甘い飲み物を少しずつ飲ませる","凍傷部位は擦らず、約37〜40℃のお湯に20〜30分浸けて徐々に解凍し、清潔な布でくるんで保温する"], ng:["アルコールを飲ませる（血管拡張で熱が逃げる）","凍傷部位を擦ったり直接熱を当てたりする","解凍後に再び凍らせる（損傷が深刻化する）"], guide:"重度の低体温では急激に温めず穏やかに保温し、心肺停止なら心肺蘇生を行う。水疱ができる重度の凍傷は潰さず医療機関へ。予防は重ね着と露出部を減らすこと。"},
+{id:"heat", title:"猛暑・熱中症・メガヒートウェーブ", sit:["体調急変"], place:["自宅/低層","沿岸/屋外"], body:["熱中症/低体温"], kw:"ねっちゅうしょう 猛暑 熱中症 熱射病 めまい 水分 塩分 冷却 119", steps:["めまいや吐き気などの初期症状が出たら涼しい場所へ移り、衣服を緩めて首・脇の下・脚の付け根を冷やす","意識がはっきりしていれば冷たい水や塩分を含む飲み物を少しずつ摂らせる","自力で飲めない、反応がおかしい場合は無理に飲ませず速やかに119番し、冷やしながら救急隊を待つ"], ng:["意識がおかしい人に無理に水を飲ませる","喉が渇くまで水分補給を待つ","猛暑日に激しい運動や不要不急の外出をする"], guide:"室温は28℃以下を目安にエアコン等を使う。大量に汗をかいたら塩分（マグネシウム含む）を補給し、アルコールやカフェイン飲料は利尿作用のため控える。暑さ指数（WBGT）を確認する習慣が予防になる。"},
+{id:"smoke-haze", title:"大気汚染・メガ山火事煙霧", sit:["火と煙"], place:["自宅/低層","車内","沿岸/屋外"], body:[], kw:"大気汚染 煙霧 スモッグ PM2.5 山火事 マスク 空気清浄機", steps:["煙霧が広がっているときは外出を控え、屋内では窓や換気口を閉めてエアコンを内部循環モードにする","やむを得ず外出する場合はN95規格以上のマスクを着け、肌を露出しない","目の痛みや咳、喉の違和感を感じたら屋内へ退避し、HEPAフィルター付き空気清浄機を稼働させる"], ng:["布マスクやウレタンマスクで防御したつもりになる（粒子を通しやすい）","灰やススを掃除機で吸う（再び舞い上がる。濡れた布で拭く）","視界が数十メートルに落ちた煙霧の中で無理に運転を続ける"], guide:"帰宅後は顔と手を洗い、衣服は玄関先で払い落とす。室内湿度50〜60％で粘膜を守る。煙霧は発生地から数千キロ離れた都市にも届く越境災害。"},
+{id:"space-weather", title:"宇宙天気（太陽フレア・磁気嵐・EMP）", sit:["移動不能"], place:["自宅/低層"], body:[], kw:"太陽フレア 磁気嵐 EMP 停電 GPS 通信障害 バックアップ", steps:["太陽フレア警報や磁気嵐予報の警戒レベルが上がったら、パソコンや家電の電源を切りコンセントを抜く","重要データはクラウドだけに頼らず、外部ハードディスクなどオフラインのバックアップを用意する","磁気嵐発生中はGPSのずれや自動航行の不安定化に備え、運転や操縦を控える"], ng:["通信機器を無防備に放置する（金属ケース等のファラデーケージで保管する）","GPS表示だけを頼りに移動する（数百メートルずれることがある）","停電時に復旧を待つだけにする（蓄電池やモバイルバッテリーで電源を確保する）"], guide:"強力な磁気嵐は電力網を麻痺させ、復旧に数時間〜数日かかることがある。スマートフォンや小型ラジオ、USBメモリは金属製の缶などに入れて電磁波から守るとよい。"},
+{id:"fire-mountain", title:"火災（山・キャンプ場）", sit:["火と煙"], place:["沿岸/屋外"], body:[], kw:"山火事 キャンプ 焚き火 風上 避難 煙", steps:["火の手を見つけたら風上かつ斜面の下方へ避難する（炎は風下と上方へ広がる）","逃げ場が限られる場合は岩場・川沿い・裸地など燃えにくい開けた場所で身を低くして火の通り過ぎを待つ","管理人や警察・消防へ通報し周囲に大声で知らせる。炎が膝の高さを超えたら自力消火を諦め避難を優先する"], ng:["風下や斜面の上方へ逃げる","テントや寝袋などの荷物を取りに戻る","消えたように見える現場に戻る（火の吹き返しや再燃がある）"], guide:"煙が濃いときは口と鼻を覆い体勢を低くする。火を消す際は水をかけて灰を混ぜ、手で触れて冷たいことを確認してから離れる。乾燥注意報の日は火を使わない。"},
+{id:"vehicle-fire", title:"車両火災・交通事故火災", sit:["火と煙"], place:["車内"], body:[], kw:"車両火災 車 煙 ボンネット 消火器 トンネル EV", steps:["焦げた臭いや煙を感じたら道路脇へ寄せて停車し、エンジンを止めてハザードランプを点ける","ボンネットは開けずに車外へ避難する（酸素が供給され一気に燃え広がる）","炎が小さいうちは風上から車載消火器で根元を狙う。フロントガラスを越える規模なら10メートル以上離れて避難する"], ng:["煙が出ているのにボンネットを開ける","荷物や貴重品を取りに車へ戻る","トンネル内で車内待機したり逆走したりする（非常口から退避する）"], guide:"ガソリンやタイヤ、バッテリーが爆発する可能性があるため、初期消火にこだわらず人命を最優先する。同乗者がいる場合はドアロックを解除して声をかけ合って脱出する。"},
+{id:"nuclear-chemical", title:"原発・化学プラント事故", sit:["火と煙"], place:["自宅/低層"], body:[], kw:"原発 放射能 化学プラント 有毒ガス 屋内退避 ヨウ素剤 目張り", steps:["避難指示が出たら速やかに従い、指定された避難先へ移動する。屋内退避指示の場合は密閉性の高い建物に入る","窓や戸を閉め、換気扇やエアコンを止め、ドアや窓の隙間に目張りや濡れタオルを詰めて外気の侵入を防ぐ","安定ヨウ素剤の配布指示があれば指示されたタイミングで服用する。被曝の可能性がある場合は衣服を袋に密閉しシャワーで洗い流す"], ng:["指示がないのに不要不急の外出をする","換気扇やエアコンを回したまま屋内退避する","有毒ガスの方向（風下）へ避難する（原則は風上、入れる建物があれば屋内退避）"], guide:"化学プラントの有毒ガスも基本は屋内退避。ガスは比重で溜まる高さが変わるため、重いガスは高層階、軽いガスは低層階へ。ラジオや行政の情報を確認し続ける。"},
+{id:"aircraft", title:"航空機トラブル", sit:["閉じ込め","移動不能"], place:[], body:[], kw:"飛行機 不時着 酸素マスク ブレース 救命胴衣 脱出", steps:["シートベルトを緩みなく締め、衝撃防止姿勢（ブレースポジション）の指示が出たら前屈して頭部を守り、足は床につけてかかとを座席下へ引く","酸素マスクが降りたらまず自分が着用し、その後に周囲を手助けする","不時着後は手荷物を持たず速やかに機外へ脱出し、機体から100メートル以上離れる"], ng:["シートベルトを緩く締める（数センチの緩みで負傷リスクが増す）","脱出時に手荷物を持ち出す","救命胴衣を機内で膨らませる（出口を塞ぐ。膨らませるのは機外で）"], guide:"搭乗時に非常口までの席数を数え、救命胴衣や酸素マスクの使い方を安全のしおりで確認しておく。煙が充満している場合は姿勢を低くして煙の下を移動する。"},
+{id:"ship", title:"船舶事故・フェリー転覆", sit:["水","閉じ込め"], place:["沿岸/屋外"], body:["熱中症/低体温"], kw:"船舶 フェリー 転覆 救命胴衣 甲板 漂流 低体温", steps:["異常な傾きや衝撃を感じたら船員の指示に従い、荷物を取りに戻らず甲板や集合場所へ向かう","救命胴衣を確実に着用し、傾いた通路では手すりや壁を使って三点支持で移動する","海上では救命胴衣を着けたまま体を丸め、近くに集まって体温を保ち、漂流物や救命ボートで浮力を確保する"], ng:["荷物を取りに船内へ戻る","パニックで一斉に飛び込む（乗務員の誘導で順番に退避する）","救助後に急に熱い風呂に入る（ぬるま湯や毛布で徐々に温める）"], guide:"高い位置から飛び込む場合は腕で頭を守り足から垂直に着水する。日中は反射光や布、夜間はライトで合図を送る。出航前に避難経路と救命胴衣の位置を確認しておく。"},
+{id:"shooter", title:"銃撃テロ・無差別殺傷", sit:[], place:["自宅/低層","高層/タワマン","地下鉄/地下街"], body:["外傷/出血"], kw:"銃撃 テロ 逃げる 隠れる バリケード 避難経路", steps:["まず逃げる（Run）：荷物を放り出し、エレベーターを使わず、犯人に見つからない経路で建物外や遠方へ離脱する","逃げられない場合は隠れる（Hide）：扉を施錠し机やキャビネットで遮蔽し、照明を消して静かに息をひそめる。携帯はサイレントに設定する","警察が突入したら武器を持たず両手を上げて示し、急な動きをしない"], ng:["荷物を取りに戻る","携帯をマナーモードのままにする（サイレントに設定する）","見つかっていないのに抵抗する（反撃は逃げも隠れもできない最後の手段）"], guide:"日頃から複数の避難経路を確認し、公共の場では非常口や出口付近に座るなど「もしも」を意識する習慣が生死を分ける。"},
+{id:"bombing", title:"爆弾テロ・大規模爆破", sit:["火と煙"], place:["自宅/低層","地下鉄/地下街","沿岸/屋外"], body:["外傷/出血"], kw:"爆弾 爆破 爆風 破片 二次爆発 不審物 圧迫止血", steps:["爆発音や衝撃を感じたら爆心地から離れる方向へ素早く移動し、窓やガラスから離れて頑丈な家具や柱の影で頭部を守る","屋外では建物や看板から離れた開けた場所で地面に伏せ、頭と首を守る","大出血の負傷者がいれば二次爆発に注意しながら清潔な布で圧迫止血し、救急要請する"], ng:["不審物（荷物・包み・ガスのにおい）に触る（その場を離れて係員や警察に通報する）","爆発が収まった現場に近づく（二次爆発や二次火災、建物の不安定化がある）","現場で無断撮影をして救助や現場保存の妨げになる"], guide:"煙や有毒ガスがある場合は低い姿勢で呼吸器を守りながら脱出する。目撃情報は時間・場所・人物の特徴などを具体的に当局へ提供する。"},
+{id:"chemical-terror", title:"化学テロ・毒ガス・催涙弾", sit:["火と煙"], place:["自宅/低層","地下鉄/地下街"], body:["急病"], kw:"化学テロ 毒ガス サリン 催涙ガス 異臭 風上 除染 洗浄", steps:["異臭や呼吸困難を訴える人の発生、目や喉の急な痛みなど異常を感じたら、早く風上・高い場所へ逃げる","屋内では換気扇や空調を止めて窓やドアを密閉する。屋外ではハンカチや衣類で口と鼻を覆い呼吸を最小限にする","ガスが付着した疑いがあれば衣服を切り裂いて脱ぎ袋に密封し、皮膚と目を大量の流水で15分以上洗い流して受診する"], ng:["低地や地下に留まる（ガスは空気より重く滞留する）","汚染した衣服を頭から脱ぐ（顔にガスが付着する）","倒れている人を素手で触る（二次被害。衣服の上から支える）"], guide:"除染が完了するまで現場付近には戻らない。濡れタオルで口を覆うだけでも吸入量を多少減らせる。緊急情報で物質の種類と避難方向を確認する。"},
+{id:"kidnap", title:"誘拐・人質", sit:["閉じ込め"], place:[], body:[], kw:"誘拐 人質 拘束 抵抗しない 交渉 救出", steps:["命の確保を最優先し、下手な抵抗はせず犯人の指示に素直に従う。挑発的な言動や急な動きを避ける","監禁中は当たり障りのない会話を心がけて相手に自分を人間として認識させ、水やトイレの要求は冷静にお願いする","周囲の地理や犯人の人相・人数・武器など覚えられる情報を記憶し、解放・救出後に警察へ伝える"], ng:["興奮状態の犯人に抵抗する（傷害・殺害の危険が高まる）","成功の見込みが薄いのに逃走を試みる","警察の突入時に立ったまま動く（姿勢を低くし、可能なら両手を上げて無害を示す）"], guide:"監視が手薄で人通りのある場所に近いなど、成功の見込みが高い場合のみ逃走も選択肢になる。その際はジグザグに走り物陰に飛び込むなど被弾しにくくする。"},
+{id:"civil-unrest", title:"内乱・クーデター・戒厳令", sit:["移動不能"], place:["自宅/低層","沿岸/屋外"], body:[], kw:"内乱 クーデター 戒厳令 外出禁止 検問 中立 情報", steps:["政治的立場や感情を示さず中立的な市民として振る舞い、デモや集会、軍・警察の行動範囲に近づかない","銃声や爆発音が聞こえたら建物や壁の陰に身を隠し低い姿勢で待機する。外出禁止令が出たら屋内にとどまり窓から離れて照明を落とす","情報は複数の公式発表や国際報道で確認し、短波ラジオやオフライン地図など通信に依存しない手段を確保する"], ng:["放送局や政府庁舎、空港など重要拠点に近づく（制圧や襲撃の対象になりやすい）","SNSの情報を鵜呑みにして行動する","軍や警察以外の人物に身分証の提示を強要されて応じる"], guide:"情勢が悪化したら空港や港が閉鎖される前に安全な地域や国外への避難経路を検討する。現地通貨の現金を確保し、デジタル決済への依存を減らす。"},
+{id:"war", title:"戦争・空爆・ミサイル攻撃", sit:["火と煙","閉じ込め"], place:["自宅/低層","地下鉄/地下街"], body:[], kw:"戦争 空爆 ミサイル Jアラート 避難 地下 爆風 窓ガラス", steps:["警報（Jアラート等）が鳴ったらすぐに鉄筋コンクリート造の建物や地下へ避難する","屋内では窓から2メートル以上離れ、壁や柱の陰に身を寄せる。机の下に潜り頭部と首を腕で覆う","屋外で逃げ場がない場合は構造物の陰に隠れて地面に伏せ、頭を守る。閃光を感じたら直視せず伏せて遮蔽物の後ろへ"], ng:["爆発後すぐに外へ飛び出す（次弾や二次災害の危険。誘導があるまで屋内に留まる）","黒煙や異臭がする着弾地点の方向へ近づく（放射性物質や化学兵器の可能性）","デマや憶測で動く（公的機関の指示とラジオ等の公式情報に従う）"], guide:"火災や建物崩壊の危険があるときのみ、口と鼻を覆い低い姿勢で避難し、電線やガス漏れに注意する。近くの頑丈な建物や地下への入口を事前に把握しておく。"},
+{id:"pandemic", title:"新型感染症パンデミック", sit:["体調急変"], place:["自宅/低層"], body:["急病"], kw:"感染症 パンデミック ウイルス マスク 消毒 オンライン診療 備蓄", steps:["流行の初期報告が出たら「限定的」という表現を過信せず、最悪のシナリオを前提にマスクや消毒液、医薬品の備蓄を整える","発熱や咳などの症状が出たら直接病院へ行かず、まず電話やオンライン診療で相談する","十分な睡眠と栄養で免疫力を保ち、体調の異変を見逃さない"], ng:["症状があるのに外出して感染を広げる","科学的根拠のない情報や感情的な議論に流される","備蓄が不足するまで対策を先送りする"], guide:"感染が落ち着いた後もウイルスは変異して再流行することがある。マスク・消毒薬の備蓄、在宅勤務環境、遠隔医療への適応を日常から整えておく。"},
+{id:"food-poisoning", title:"食中毒・集団感染", sit:["体調急変"], place:["自宅/低層"], body:["急病"], kw:"食中毒 ノロウイルス 嘔吐 下痢 脱水 経口補水 保健所", steps:["下痢や嘔吐の症状がある人は食事の準備を控え、手洗い・消毒・器具の分離を徹底する","同じ料理を食べた人が次々に体調を崩したら速やかに保健所へ連絡し、原因食材や調理器具は廃棄せず保管する","脱水を防ぐため経口補水液や水分を少しずつ補給する"], ng:["自己判断で下痢止め薬を飲む（毒素を体内にとどめて悪化させるおそれ）","感染者を責める・調理担当者を犯人扱いする（原因究明の妨げになる）","調理した食品を長時間室温に放置する（2時間以内に食べ切る）"], guide:"予防の基本は「菌をつけない・増やさない・殺す」。生肉や魚介類はまな板・包丁・皿を分け、加熱は中心部まで火を通す。冷蔵庫は4℃以下に保つ。"},
+{id:"overdose", title:"オーバードーズ（薬物・睡眠薬過量摂取）", sit:["体調急変"], place:[], body:["急病"], kw:"オーバードーズ 薬 過量摂取 睡眠薬 意識 呼吸 回復体位 119", steps:["意識の混濁、異常な眠気、呼吸の浅さなどのサインを見たらためらわず119番し、「薬を飲みすぎた」と明確に伝える","服薬した薬の容器や残りを準備し、服薬量や薬の名前を救急隊へ伝える","意識を失っている場合は呼吸と脈を確認し、途絶えていれば心肺蘇生を開始する。呼吸があれば横向き（回復体位）にして吐物による窒息を防ぐ"], ng:["もうろうとしている本人に無理に水を飲ませる・吐かせる（誤嚥や窒息の危険）","様子を見て通報を遅らせる","本人の苦しみを責める（心の緊急事態でもある）"], guide:"救命処置では胃洗浄や活性炭などで薬物の吸収を遅らせる対応が取られる。身体が助かっても精神的な支援が重要になるため、専門機関への相談につなげる。"},
+{id:"mountain", title:"山岳遭難・滑落・低体温", sit:["移動不能","体調急変"], place:["沿岸/屋外"], body:["熱中症/低体温","外傷/出血"], kw:"山岳 遭難 滑落 低体温 ビバーク 登山届 救助要請", steps:["位置が分からなくなったらむやみに動き回らず安全な場所に留まり、通信できる場合はただちに救助要請して地形や周囲の特徴を伝える","低体温の兆候を感じたら行動を止め、濡れた衣服を脱いで乾いた防寒具を着込み、風を遮断して保温する","日没前に救助が来ない場合は岩陰や木の根元など風を避ける場所でビバークし、地面にザックや枝葉を敷いて体を浮かせる"], ng:["滑落した仲間を助けようとして自分も転落する（安全を確保して通報する）","暗闇の中で地形が分からないまま動き回る","アルコールを飲む（熱を失いやすくなる）"], guide:"登山届を提出し、ルートと帰宅予定を家族や友人に伝えておく。地図・コンパス・ヘッドライト・防寒具・非常用ブランケットは最低限の命綱。天候が悪いときは登山を中止する勇気も判断のうち。"},
+{id:"sea-drift", title:"海難・漂流・塩害", sit:["水"], place:["沿岸/屋外"], body:["熱中症/低体温"], kw:"海難 漂流 落水 ライフジャケット 脱水 海水 救助 合図", steps:["落水したらまず呼吸を整え、ライフジャケットがある場合は仰向けで浮き姿勢を保つ。無理に泳ごうとしない","沈みかけの船体や漂流物など、何かに掴まって浮力を確保し、船が近くにあれば離れない","体を丸めて体温を保ち、頭部を布で覆って日射と塩害から肌を守る。鏡や金属片の反射、色の濃い布、笛などで発見されやすくする"], ng:["海水を直接飲む（腎臓を破壊し脱水を加速させる）","濡れた衣服を脱ぐ（体温をさらに失う）","無理に泳いで陸を目指す（動かず目立つ方が救助されやすい）"], guide:"雨水は舌や布で受けて少しでも確保する。唾液が出なくなり意識が朦朧としてきたら脱水の限界が近いサイン。出航前に天候と潮流を確認し、航路と帰港予定を伝えておく。"},
+{id:"animal", title:"動物襲撃（クマ・イノシシ）", sit:[], place:["沿岸/屋外"], body:["外傷/出血"], kw:"クマ イノシシ 野犬 ヘビ 襲撃 後ずさり クマスプレー", steps:["慌てて逃げ出さず、相手の様子を観察しながらゆっくり後ずさりして距離を取る","クマには目を逸らさず静かに遠ざかる。クマスプレーは風向きに注意して有効距離で噴射する","イノシシが向かってきたら傘や棒を広げて大きく見せ、側方へ避ける。登れる木があればよじ登る"], ng:["背を向けて走る（クマは本能で追いかけてくる）","大声や悲鳴を上げて動物を興奮させる","子グマ連れの母グマに近づく（特に攻撃的になる）"], guide:"ヘビに咬まれたら慌てて走らず患部を心臓より低く保ち安静にして医療機関へ。クマ鈴やラジオ音で気配を知らせ、食べ物の匂いを残さないことが遭遇回避の基本。"},
+];
+const DEFAULT_STOCK = ["水（最低7日分・高層階は2週間分目安）","保存食","懐中電灯・非常用ライト","モバイルバッテリー・電池","携帯トイレ・衛生用品","救急セット・常備薬・サプリ","多機能ナイフ・軍手","ライター・固形燃料","防寒用品・アルミシート","マスク（防塵・N95推奨）"];
+const DEFAULT_171 = "災害用伝言ダイヤル171：171に電話 → 録音は「1」、再生は「2」→ 相手の電話番号（市外局番から）を入力。携帯・スマホからは災害用伝言板（web171）も利用可。";
+
+function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v===null||v===undefined ? d : v; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ document.getElementById("saveWarn").classList.remove("hidden"); } }
+let contacts = load("sn.contacts", []);
+let plan = load("sn.plan", {shelter:"", shelterAddr:"", shelterRoute:"", meet1:"", meet2:"", contactMethod: DEFAULT_171});
+let medical = load("sn.medical", {name:"", blood:"", conditions:"", meds:"", memo:""});
+let stock = load("sn.stock", DEFAULT_STOCK.map((n,i)=>({id:"s"+i, name:n, done:false, memo:""})));
+let stockDate = load("sn.stockDate", "");
+let stepChecks = load("sn.stepChecks", {});
+let filters = {sit:"", place:"", body:""};
+let editMode = false;
+let editIndex = -1;
+let lastExport = load("sn.lastExport", "");
+let listScrollY = 0;
+
+// ---------- tabs ----------
+function switchTab(name){
+  document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  for(const n of ["navi","card","stock"]) document.getElementById("tab-"+n).classList.toggle("hidden", n!==name);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".bottomnav button").forEach(b=>b.addEventListener("click", ()=>switchTab(b.dataset.tab)));
+
+// ---------- navi ----------
+function renderChips(){
+  const map = {sit:"chipsSit", place:"chipsPlace", body:"chipsBody"};
+  for(const axis of ["sit","place","body"]){
+    const host = document.getElementById(map[axis]);
+    host.innerHTML = "";
+    const all = document.createElement("button");
+    all.className = "chip" + (filters[axis]==="" ? " on" : ""); all.setAttribute("aria-pressed", filters[axis]==="");
+    all.textContent = "すべて";
+    all.addEventListener("click", ()=>{ filters[axis]=""; renderChips(); renderList(); });
+    host.appendChild(all);
+    for(const v of AXES[axis]){
+      const c = document.createElement("button");
+      c.className = "chip" + (filters[axis]===v ? " on" : ""); c.setAttribute("aria-pressed", filters[axis]===v);
+      c.textContent = v;
+      c.addEventListener("click", ()=>{ filters[axis] = filters[axis]===v ? "" : v; renderChips(); renderList(); });
+      host.appendChild(c);
+    }
+  }
+}
+function normText(t){ return String(t||"").toLowerCase().replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+function matched(s){
+  if(filters.sit && s.sit.length && !s.sit.includes(filters.sit)) return false;
+  if(filters.place && s.place.length && !s.place.includes(filters.place)) return false;
+  if(filters.body && s.body.length && !s.body.includes(filters.body)) return false;
+  const q = normText(document.getElementById("searchInput").value.trim());
+  if(q){
+    const hay = normText(s.title + " " + s.kw + " " + s.steps.join(" ") + " " + s.ng.join(" ") + " " + s.guide);
+    for(const w of q.split(/\s+/)) if(w && !hay.includes(w)) return false;
+  }
+  return true;
+}
+function renderList(){
+  const list = SCENARIOS.filter(matched);
+  document.getElementById("resultCount").textContent = list.length + "件のシナリオ";
+  const host = document.getElementById("scenarioList");
+  host.innerHTML = "";
+  if(!list.length){ host.innerHTML = '<div class="empty">該当するシナリオがありません。フィルタを「すべて」に戻してみてください。</div>'; return; }
+  for(const s of list){
+    const b = document.createElement("button");
+    b.className = "card";
+    const tags = [...s.sit, ...s.place, ...s.body].map(t=>'<span class="tag">'+t+'</span>').join("");
+    b.innerHTML = '<div class="t">'+s.title+'</div><div class="tags">'+tags+'</div>';
+    b.addEventListener("click", ()=>openDetail(s.id));
+    host.appendChild(b);
+  }
+}
+document.getElementById("searchInput").addEventListener("input", renderList);
+function openDetail(id){
+  const s = SCENARIOS.find(x=>x.id===id);
+  if(!s) return;
+  listScrollY = window.scrollY;
+  let entry = stepChecks[id];
+  if(!entry || Array.isArray(entry) || entry.date !== todayStr()) entry = {date: todayStr(), checks:[false,false,false]};
+  const checks = entry.checks;
+  const host = document.getElementById("naviDetail");
+  host.innerHTML =
+    '<button class="backbtn" id="backBtn">‹ 一覧に戻る</button>' +
+    '<div class="dtitle">'+s.title+'</div>' +
+    '<div class="block priority"><h2>【最優先】今すぐやること</h2><div id="stepsHost"></div><button class="smallbtn" id="stepReset">チェックをリセット</button></div>' +
+    '<div class="block ng"><h2>【厳禁】絶対にやってはいけないこと</h2>' +
+      s.ng.map(n=>'<div class="ngitem"><span class="x">✕</span><span>'+n+'</span></div>').join("") + '</div>' +
+    '<div class="block guide" id="guideBlock"><button class="gtoggle" id="guideToggle">【詳細ガイド】その後の行動・補足　›</button><div class="gbody">'+s.guide+'</div></div>';
+  const sh = document.getElementById("stepsHost");
+  s.steps.forEach((st,i)=>{
+    const d = document.createElement("div");
+    d.className = "step" + (checks[i] ? " done" : ""); d.setAttribute("role","button"); d.setAttribute("tabindex","0"); d.setAttribute("aria-pressed", !!checks[i]);
+    d.innerHTML = '<div class="box">'+(checks[i]?"✓":"")+'</div><div class="tx"><span class="num">'+(i+1)+'.</span> '+st+'</div>';
+    const toggleStep = ()=>{
+      checks[i] = !checks[i];
+      stepChecks[id] = {date: todayStr(), checks};
+      save("sn.stepChecks", stepChecks);
+      d.classList.toggle("done", checks[i]);
+      d.querySelector(".box").textContent = checks[i] ? "✓" : "";
+      d.setAttribute("aria-pressed", !!checks[i]);
+    };
+    d.addEventListener("click", toggleStep);
+    d.addEventListener("keydown", (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleStep(); } });
+    sh.appendChild(d);
+  });
+  document.getElementById("guideToggle").addEventListener("click", ()=>{
+    const g = document.getElementById("guideBlock");
+    g.classList.toggle("open");
+    document.getElementById("guideToggle").textContent = "【詳細ガイド】その後の行動・補足　" + (g.classList.contains("open") ? "⌄" : "›");
+  });
+  document.getElementById("stepReset").addEventListener("click", ()=>{ delete stepChecks[id]; save("sn.stepChecks", stepChecks); openDetail(id); });
+  document.getElementById("backBtn").addEventListener("click", closeDetail);
+  document.getElementById("naviList").classList.add("hidden");
+  host.classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+function closeDetail(){
+  document.getElementById("naviDetail").classList.add("hidden");
+  document.getElementById("naviList").classList.remove("hidden");
+  window.scrollTo(0,listScrollY);
+}
+// ---------- mycard ----------
+function setMode(edit){
+  editMode = edit;
+  document.getElementById("modeView").classList.toggle("on", !edit);
+  document.getElementById("modeEdit").classList.toggle("on", edit);
+  document.getElementById("contactEditor").classList.toggle("hidden", !edit);
+  renderSummary(); renderContacts(); renderPlan(); renderMedical();
+}
+document.getElementById("modeView").addEventListener("click", ()=>setMode(false));
+document.getElementById("modeEdit").addEventListener("click", ()=>setMode(true));
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function renderSummary(){
+  const host = document.getElementById("summaryCard");
+  const lines = [];
+  if(medical.blood) lines.push('<div class="ln"><span class="lb">血液型</span> '+esc(medical.blood)+'</div>');
+  if(medical.conditions) lines.push('<div class="ln"><span class="lb">持病・アレルギー</span> '+esc(medical.conditions)+'</div>');
+  if(medical.meds) lines.push('<div class="ln"><span class="lb">常備薬</span> '+esc(medical.meds)+'</div>');
+  if(plan.shelter) lines.push('<div class="ln"><span class="lb">避難所</span> '+esc(plan.shelter)+'</div>');
+  host.innerHTML = (medical.name || lines.length)
+    ? '<div class="summary"><div class="nm">'+esc(medical.name || "本人情報")+'</div>'+lines.join("")+'</div>'
+    : '<div class="summary"><div class="ln">編集モードで氏名・血液型・持病などを入力すると、ここに要約が表示されます。</div></div>';
+}
+function renderContacts(){
+  const host = document.getElementById("contactList");
+  host.innerHTML = "";
+  if(!contacts.length){ host.innerHTML = '<div class="empty">連絡先はまだありません。編集モードで追加できます。</div>'; return; }
+  contacts.forEach((c,i)=>{
+    const d = document.createElement("div");
+    d.className = "contact";
+    d.innerHTML = '<div class="nm">'+esc(c.name)+(c.rel ? '（'+esc(c.rel)+'）' : '')+'</div>' +
+      '<div class="meta">'+(c.tel ? esc(c.tel)+'<br>' : '')+(c.addr ? esc(c.addr)+'<br>' : '')+(c.memo ? esc(c.memo) : '')+'</div>' +
+      (c.tel ? '<a class="telbtn" href="tel:'+esc(c.tel.replace(/[^0-9+]/g,""))+'">電話する</a>' : '') +
+      (editMode ? ' <button class="smallbtn" data-edit="'+i+'">編集</button> <button class="smallbtn danger" data-del="'+i+'">削除</button>' : '');
+    host.appendChild(d);
+  });
+  host.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>{
+    const i = Number(b.dataset.edit), c = contacts[i];
+    editIndex = i;
+    document.getElementById("cName").value = c.name||"";
+    document.getElementById("cRel").value = c.rel||"";
+    document.getElementById("cTel").value = c.tel||"";
+    document.getElementById("cAddr").value = c.addr||"";
+    document.getElementById("cMemo").value = c.memo||"";
+    document.getElementById("cAdd").textContent = "この内容で更新";
+    document.getElementById("cCancel").classList.remove("hidden");
+    document.getElementById("contactEditor").scrollIntoView({behavior:"smooth"});
+  }));
+  host.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{
+    if(!confirm("この連絡先を削除しますか？")) return;
+    contacts.splice(Number(b.dataset.del),1);
+    save("sn.contacts", contacts);
+    renderContacts();
+  }));
+}
+document.getElementById("cCancel").addEventListener("click", ()=>{
+  editIndex = -1;
+  for(const id of ["cName","cRel","cTel","cAddr","cMemo"]) document.getElementById(id).value = "";
+  document.getElementById("cAdd").textContent = "連絡先を追加";
+  document.getElementById("cCancel").classList.add("hidden");
+});
+document.getElementById("cAdd").addEventListener("click", ()=>{
+  const name = document.getElementById("cName").value.trim();
+  if(!name){ alert("名前を入力してください"); return; }
+  const entry = {
+    name,
+    rel: document.getElementById("cRel").value.trim(),
+    tel: document.getElementById("cTel").value.trim(),
+    addr: document.getElementById("cAddr").value.trim(),
+    memo: document.getElementById("cMemo").value.trim(),
+  };
+  if(editIndex >= 0 && contacts[editIndex]) contacts[editIndex] = entry; else contacts.push(entry);
+  editIndex = -1;
+  document.getElementById("cAdd").textContent = "連絡先を追加";
+  document.getElementById("cCancel").classList.add("hidden");
+  save("sn.contacts", contacts);
+  for(const id of ["cName","cRel","cTel","cAddr","cMemo"]) document.getElementById(id).value = "";
+  renderContacts();
+});
+function fieldRow(label, value, key, obj, multiline){
+  if(editMode){
+    return '<div class="row"><label>'+label+'</label>' +
+      (multiline
+        ? '<textarea data-k="'+key+'">'+esc(value)+'</textarea>'
+        : '<input data-k="'+key+'" value="'+esc(value)+'">') + '</div>';
+  }
+  return '<div class="row"><label>'+label+'</label><div class="viewval'+(value?"":" empty2")+'">'+(value ? esc(value) : "未入力")+'</div></div>';
+}
+function bindFields(panelId, obj, storageKey){
+  const panel = document.getElementById(panelId);
+  panel.querySelectorAll("[data-k]").forEach(el=>{
+    el.addEventListener("input", ()=>{ obj[el.dataset.k] = el.value; save(storageKey, obj); renderSummary(); });
+  });
+}
+function renderPlan(){
+  const p = document.getElementById("planPanel");
+  p.innerHTML =
+    fieldRow("最寄り避難所（名称）", plan.shelter, "shelter") +
+    fieldRow("避難所の住所", plan.shelterAddr, "shelterAddr") +
+    fieldRow("ルートメモ", plan.shelterRoute, "shelterRoute", null, true) +
+    fieldRow("一次集合場所（自宅近く）", plan.meet1, "meet1") +
+    fieldRow("二次集合場所（広域・地域外）", plan.meet2, "meet2") +
+    fieldRow("連絡手段", plan.contactMethod, "contactMethod", null, true);
+  bindFields("planPanel", plan, "sn.plan");
+}
+function renderMedical(){
+  const p = document.getElementById("medicalPanel");
+  p.innerHTML =
+    fieldRow("氏名", medical.name, "name") +
+    fieldRow("血液型", medical.blood, "blood") +
+    fieldRow("持病・アレルギー", medical.conditions, "conditions", null, true) +
+    fieldRow("常備薬", medical.meds, "meds", null, true) +
+    fieldRow("パスポート番号・保険メモなど", medical.memo, "memo", null, true);
+  bindFields("medicalPanel", medical, "sn.medical");
+}
+function renderLastExport(){
+  document.getElementById("lastExportNote").textContent = lastExport
+    ? "最終エクスポート: " + lastExport + "（機種変更やデータ消失に備え、ときどき控えを取ってください）"
+    : "まだエクスポートしていません。機種変更やデータ消失に備え、一度控えを取ってください。";
+}
+document.getElementById("printBtn").addEventListener("click", ()=>{ setMode(false); window.print(); });
+document.getElementById("exportBtn").addEventListener("click", ()=>{
+  const data = {app:"SURVIVAL NAVI", version:1, exportedAt:new Date().toISOString(), contacts, plan, medical, stock, stockDate, stepChecks};
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}));
+  a.download = "survival-navi-backup.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  lastExport = todayStr(); save("sn.lastExport", lastExport); renderLastExport();
+});
+document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || typeof d !== "object" || (d.app && d.app !== "SURVIVAL NAVI")) throw new Error("SURVIVAL NAVIのバックアップではありません");
+      const asArr = (v)=>Array.isArray(v) ? v : null;
+      const asObj = (v)=> (v && typeof v === "object" && !Array.isArray(v)) ? v : null;
+      const str = (v)=> typeof v === "string" ? v : "";
+      const newContacts = asArr(d.contacts);
+      const newStock = asArr(d.stock);
+      if(!newContacts && !newStock && !asObj(d.plan) && !asObj(d.medical)) throw new Error("取り込めるデータがありません");
+      if(!confirm("現在の個人データを、読み込んだ内容で置き換えます。よろしいですか？")) return;
+      if(newContacts) contacts = newContacts.filter(c=>c && typeof c==="object").map(c=>({name:str(c.name),rel:str(c.rel),tel:str(c.tel),addr:str(c.addr),memo:str(c.memo)}));
+      if(asObj(d.plan)) plan = Object.assign({}, plan, d.plan);
+      if(asObj(d.medical)) medical = Object.assign({}, medical, d.medical);
+      if(newStock) stock = newStock.filter(x=>x && typeof x==="object" && str(x.name)).map((x,i)=>({id:str(x.id)||("s"+i),name:str(x.name),done:!!x.done,memo:str(x.memo),expiry:str(x.expiry)}));
+      stockDate = str(d.stockDate);
+      stepChecks = asObj(d.stepChecks) || {};
+      save("sn.contacts", contacts); save("sn.plan", plan); save("sn.medical", medical);
+      save("sn.stock", stock); save("sn.stockDate", stockDate); save("sn.stepChecks", stepChecks);
+      setMode(editMode); renderStock();
+      alert("読み込みました");
+    }catch(err){ alert("読み込みに失敗しました: "+err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+// ---------- stock ----------
+function todayStr(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function expBadge(expiry){
+  if(!expiry) return "";
+  const days = Math.round((new Date(expiry+"T00:00:00") - new Date(todayStr()+"T00:00:00")) / 86400000);
+  if(isNaN(days)) return "";
+  if(days < 0) return '<span class="expbadge over">期限切れ（'+expiry+'）</span>';
+  if(days <= 30) return '<span class="expbadge soon">期限まで'+days+'日（'+expiry+'）</span>';
+  return '<span class="expbadge ok">期限 '+expiry+'</span>';
+}
+function renderStock(){
+  const done = stock.filter(s=>s.done).length;
+  document.getElementById("stockProgress").innerHTML =
+    "チェック済み <b>"+done+" / "+stock.length+"</b>　最終チェック日: "+(stockDate || "未チェック");
+  const host = document.getElementById("stockList");
+  host.innerHTML = "";
+  stock.forEach((s,i)=>{
+    const d = document.createElement("div");
+    d.className = "stockitem" + (s.done ? " done" : "");
+    d.innerHTML = '<div class="box">'+(s.done?"✓":"")+'</div><div class="main"><div class="nm">'+esc(s.name)+'</div>' +
+      '<input class="memoIn" placeholder="メモ（場所など）" value="'+esc(s.memo||"")+'">' +
+      '<input class="expIn" type="date" aria-label="賞味期限・交換期限" value="'+esc(s.expiry||"")+'">' + expBadge(s.expiry) + '</div>' +
+      '<button class="smallbtn danger">削除</button>';
+    d.querySelector(".box").addEventListener("click", ()=>{
+      s.done = !s.done;
+      stockDate = todayStr();
+      save("sn.stock", stock); save("sn.stockDate", stockDate);
+      renderStock();
+    });
+    d.querySelector(".memoIn").addEventListener("input", (e)=>{ s.memo = e.target.value; save("sn.stock", stock); });
+    d.querySelector(".expIn").addEventListener("change", (e)=>{ s.expiry = e.target.value; save("sn.stock", stock); renderStock(); });
+    d.querySelector(".danger").addEventListener("click", ()=>{
+      if(!confirm("この項目を削除しますか？")) return;
+      stock.splice(i,1);
+      save("sn.stock", stock);
+      renderStock();
+    });
+    host.appendChild(d);
+  });
+}
+document.getElementById("stockAddBtn").addEventListener("click", ()=>{
+  const v = document.getElementById("stockAddInput").value.trim();
+  if(!v) return;
+  stock.push({id:"s"+Date.now(), name:v, done:false, memo:"", expiry:""});
+  save("sn.stock", stock);
+  document.getElementById("stockAddInput").value = "";
+  renderStock();
+});
+document.getElementById("stockResetBtn").addEventListener("click", ()=>{
+  if(!confirm("すべてのチェックを外します（項目とメモは残ります）。よろしいですか？")) return;
+  stock.forEach(s=>s.done=false);
+  save("sn.stock", stock);
+  renderStock();
+});
+// ---------- init ----------
+renderChips();
+renderList();
+setMode(false);
+renderStock();
+renderLastExport();
+(function(){
+  const fs = load("sn.fontScale", "");
+  if(fs) document.body.classList.add(fs);
+  document.querySelectorAll(".fsbar button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.fs === fs);
+    b.addEventListener("click", ()=>{
+      document.body.classList.remove("fsL","fsXL");
+      if(b.dataset.fs) document.body.classList.add(b.dataset.fs);
+      save("sn.fontScale", b.dataset.fs);
+      document.querySelectorAll(".fsbar button").forEach(x=>x.classList.toggle("on", x===b));
+    });
+  });
+  const badge = document.getElementById("netBadge");
+  const updNet = ()=>{ badge.textContent = (navigator.onLine ? "オンライン" : "オフラインで動作中") + " v6"; };
+  window.addEventListener("online", updNet); window.addEventListener("offline", updNet); updNet();
+})();
+// ---------- offline cache (PWA) ----------
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register("sw.js")
+    .then((reg) => reg.update())
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
