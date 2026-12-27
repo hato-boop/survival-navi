@@ -1,11 +1,11 @@
-// SURVIVAL NAVI service worker v6.1
+// SURVIVAL NAVI service worker v6.2
 // - Navigations (index.html): network-first so a new deploy shows up on the
 //   next online open, with the cached copy as the offline fallback.
 //   Only successful (ok) responses are cached, so an error page or a
 //   sign-in redirect can never overwrite the good offline copy.
 // - Other assets: stale-while-revalidate, ok responses only.
 // - Everything needed offline is precached on install.
-const CACHE = "survival-navi-v6.1";
+const CACHE = "survival-navi-v6.2";
 const ASSETS = [
   "./",
   "./index.html",

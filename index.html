@@ -125,7 +125,7 @@
 <div class="wrap">
   <header>
     <h1>SURVIVAL <span class="a">NAVI</span></h1>
-    <span class="off" id="netBadge">完全オフライン動作 v6.1</span><span class="fsbar"><button data-fs="" class="on">標準</button><button data-fs="fsL">大</button><button data-fs="fsXL">特大</button></span>
+    <span class="fsbar"><button data-fs="" class="on">標準</button><button data-fs="fsL">大</button><button data-fs="fsXL">特大</button></span>
   </header>
 
   <div id="saveWarn" class="warnbar hidden">保存に失敗しました。端末の空き容量やプライベートモードを確認し、大切な情報はJSONエクスポートで控えてください。</div>
@@ -630,9 +630,6 @@ renderLastExport();
       document.querySelectorAll(".fsbar button").forEach(x=>x.classList.toggle("on", x===b));
     });
   });
-  const badge = document.getElementById("netBadge");
-  const updNet = ()=>{ badge.textContent = (navigator.onLine ? "オンライン" : "オフラインで動作中") + " v6.1"; };
-  window.addEventListener("online", updNet); window.addEventListener("offline", updNet); updNet();
 })();
 // ---------- offline cache (PWA) ----------
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
