@@ -125,7 +125,7 @@
 <div class="wrap">
   <header>
     <h1>SURVIVAL <span class="a">NAVI</span></h1>
-    <span class="off" id="netBadge">完全オフライン動作 v6</span><span class="fsbar"><button data-fs="" class="on">標準</button><button data-fs="fsL">大</button><button data-fs="fsXL">特大</button></span>
+    <span class="off" id="netBadge">完全オフライン動作 v6.1</span><span class="fsbar"><button data-fs="" class="on">標準</button><button data-fs="fsL">大</button><button data-fs="fsXL">特大</button></span>
   </header>
 
   <div id="saveWarn" class="warnbar hidden">保存に失敗しました。端末の空き容量やプライベートモードを確認し、大切な情報はJSONエクスポートで控えてください。</div>
@@ -149,7 +149,6 @@
       <button id="modeEdit">編集モード</button>
     </div>
 
-    <div class="quickbar"><a class="q119" href="tel:119">119 通報</a><a class="q171" href="tel:171">171 伝言</a></div>
     <div id="summaryCard"></div>
     <div class="secttl">緊急連絡先</div>
     <div id="contactList"></div>
@@ -632,7 +631,7 @@ renderLastExport();
     });
   });
   const badge = document.getElementById("netBadge");
-  const updNet = ()=>{ badge.textContent = (navigator.onLine ? "オンライン" : "オフラインで動作中") + " v6"; };
+  const updNet = ()=>{ badge.textContent = (navigator.onLine ? "オンライン" : "オフラインで動作中") + " v6.1"; };
   window.addEventListener("online", updNet); window.addEventListener("offline", updNet); updNet();
 })();
 // ---------- offline cache (PWA) ----------
